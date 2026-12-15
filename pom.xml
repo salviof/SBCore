@@ -37,7 +37,7 @@
         <dependency>
             <groupId>br.org.coletivoJava.fw</groupId>
             <artifactId>SBApiCore</artifactId>
-            <version>1.0.0-RC-SNAPSHOT</version>
+            <version>0.9-SNAPSHOT</version>
         </dependency>
 
         <dependency>

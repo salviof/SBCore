@@ -27,6 +27,7 @@ import org.reflections.Reflections;
 import org.reflections.scanners.SubTypesScanner;
 import org.reflections.util.ClasspathHelper;
 import com.super_bits.modulosSB.SBCore.modulos.fabrica.ComoFabrica;
+import com.super_bits.modulosSB.SBCore.modulos.grafico.ItemGraficoTotalPordata;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.registro.ComoEntidadeGenerica;
 import org.reflections.scanners.TypeAnnotationsScanner;
 import org.reflections.util.ConfigurationBuilder;
@@ -762,7 +763,8 @@ public abstract class UtilCRCReflexao extends UtilCRCReflexaoSimples {
      * @return
      */
     public static List<Class> getClasseESubclassesAteClasseBaseDeEntidade(Class pClasse) {
-        return getClassesComHierarquiaAteNomeObjetoFinalConter(pClasse, "Entidade", "Item", "Object");
+
+        return getClassesComHierarquiaAteNomeObjetoFinalConter(pClasse, "Entidade", "Object");
     }
 
     /**

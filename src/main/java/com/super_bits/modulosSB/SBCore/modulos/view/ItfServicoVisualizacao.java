@@ -11,6 +11,10 @@ import com.super_bits.modulosSB.SBCore.modulos.fabrica.ComoFabricaAcoes;
 import com.super_bits.modulosSB.SBCore.modulos.view.telas.ItfEstruturaDeFormuario;
 import java.util.List;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.acoes.ComoAcaoDoSistema;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campo.ItfCampoExibicaoFormulario;
+import com.super_bits.modulosSB.SBCore.modulos.view.fabricasCompVisual.componentes.FabCompVisualBotaoAcao;
+import com.super_bits.modulosSB.SBCore.modulos.view.telas.ItfTipoTela;
+import com.super_bits.modulosSB.SBCore.modulos.view.telas.layout.ItfLayoutComponentesEmTela;
 
 /**
  *
@@ -150,4 +154,8 @@ public interface ItfServicoVisualizacao {
     public final static String FORMULARIO_TOKEN_DE_ACESSO_GENERICO = "FabAcaoPaginasDoSistema.PAGINA_NATIVA_TOKEN_DINAMICO_MB";
 
     public ItfEstruturaDeFormuario getEstruturaFormulario(ComoAcaoDoSistema pAcaop);
+
+    public ItfLayoutComponentesEmTela getLayout(List<ItfCampoExibicaoFormulario> campos, List<ComoAcaoDoSistema> pAcoes, FabCompVisualBotaoAcao pTipoBotao,
+            ItfTipoTela pTipoTEla, String pIdentificadorLayout, boolean pexpremerSeNaoCouber);
+
 }

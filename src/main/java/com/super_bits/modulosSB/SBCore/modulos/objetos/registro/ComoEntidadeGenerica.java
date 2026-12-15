@@ -274,6 +274,8 @@ public abstract class ComoEntidadeGenerica extends Object implements ComoDominio
                 UtilCRCReflexaoObjeto.validarMetodoPrepararObjeto((ComoEntidadeSimplesSomenteLeitura) this, infoPreparacaoObjeto, parametros);
             }
             UtilCRCReflexao.instanciarListas(this);
+            //TODO: tentar definir automativcamente o parametro enviado, não gerar erro, a não ser que o parametro
+            // corresponder a um manytoone com optional=false; atualmente a definição de atributos vinda de parametros tem sido toda manual.
         } catch (Throwable t) {
             throw new ErroPreparandoObjeto((ComoEntidadeSimplesSomenteLeitura) getInstancia(), t);
 

@@ -14,6 +14,10 @@ import com.super_bits.modulosSB.SBCore.modulos.view.telas.ItfEstruturaDeFormuari
 import java.util.ArrayList;
 import java.util.List;
 import com.super_bits.modulosSB.SBCore.modulos.Controller.Interfaces.acoes.ComoAcaoDoSistema;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campo.ItfCampoExibicaoFormulario;
+import com.super_bits.modulosSB.SBCore.modulos.view.fabricasCompVisual.componentes.FabCompVisualBotaoAcao;
+import com.super_bits.modulosSB.SBCore.modulos.view.telas.ItfTipoTela;
+import com.super_bits.modulosSB.SBCore.modulos.view.telas.layout.ItfLayoutComponentesEmTela;
 
 /**
  *
@@ -133,6 +137,12 @@ public class ServicoVisualizacaoSemVisualizacao extends ServicoVisualizacaoAbstr
 
     @Override
     public ItfEstruturaDeFormuario getEstruturaFormulario(ComoAcaoDoSistema pAcaop) {
+        return null;
+    }
+
+    @Override
+    public ItfLayoutComponentesEmTela getLayout(List<ItfCampoExibicaoFormulario> campos, List<ComoAcaoDoSistema> pAcoes, FabCompVisualBotaoAcao pTipoBotao,
+            ItfTipoTela pTipoTEla, String pIdentificadorLayout, boolean pexpremerSeNaoCouber) {
         return null;
     }
 

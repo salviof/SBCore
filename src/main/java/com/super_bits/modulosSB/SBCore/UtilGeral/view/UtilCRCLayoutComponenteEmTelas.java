@@ -11,6 +11,7 @@ import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campo.ItfGrupo
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campoInstanciado.CampoNaoImplementado;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.InfoCampos.campoInstanciado.ItfCampoInstanciado;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.MapaObjetosProjetoAtual;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoEntidadeReflexivel;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoEntidadeSimples;
 import com.super_bits.modulosSB.SBCore.modulos.view.fabricasCompVisual.componentes.FabCompVisualBotaoAcao;
 import com.super_bits.modulosSB.SBCore.modulos.view.telas.ItfTipoTela;
@@ -55,6 +56,13 @@ public class UtilCRCLayoutComponenteEmTelas {
         }
     }
 
+    /**
+     * Gera o layout instanciando a classe Java vinculada aos campos
+     * (getClassePorCampos)
+     *
+     * @see #gerarLayoutColunasComAcao(ComoEntidadeReflexivel, List, List,
+     * FabCompVisualBotaoAcao, ItfTipoTela, String, boolean)
+     */
     public static LayoutComponentesEmTelaComGrupoDeAcoes gerarLayoutColunasComAcao(
             List<ItfCampoExibicaoFormulario> campos, List<ComoAcaoDoSistema> pAcoes, FabCompVisualBotaoAcao pTipoBotao,
             ItfTipoTela pTipoTEla, String pIdentificadorLayout, boolean pexpremerSeNaoCouber
@@ -68,16 +76,53 @@ public class UtilCRCLayoutComponenteEmTelas {
             } catch (ErroPreparandoObjeto t) {
                 System.out.println("Erro preparando objeto ignorado");
             }
+            if (!(pItem instanceof ComoEntidadeReflexivel)) {
+                throw new UnsupportedOperationException("A classe " + pItem.getClass().getSimpleName() + " não implementa " + ComoEntidadeReflexivel.class.getSimpleName());
+            }
+            return gerarLayoutColunasComAcao((ComoEntidadeReflexivel) pItem, campos, pAcoes, pTipoBotao, pTipoTEla, pIdentificadorLayout, pexpremerSeNaoCouber);
+        } catch (Throwable t) {
+            SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Erro criando layout de colunas", t);
+            return null;
+        }
+    }
+
+    /**
+     *
+     * Gera o layout de colunas a partir de um item modelo já instanciado,
+     * permite gerar layout de itens que não possuem classe Java vinculada aos
+     * campos (ex: preview de entidades desenhadas em projeto)
+     *
+     * @param pItemModelo item usado para obter os campos instanciados
+     * @param campos campos exibidos como colunas
+     * @param pAcoes ações da coluna de botões
+     * @param pTipoBotao tipo do botão
+     * @param pTipoTEla tipo de tela
+     * @param pIdentificadorLayout identificador do layout
+     * @param pexpremerSeNaoCouber expreme as colunas se não couberem
+     * @return o layout, ou null em caso de erro
+     */
+    public static LayoutComponentesEmTelaComGrupoDeAcoes gerarLayoutColunasComAcao(ComoEntidadeReflexivel pItemModelo,
+            List<ItfCampoExibicaoFormulario> campos, List<ComoAcaoDoSistema> pAcoes, FabCompVisualBotaoAcao pTipoBotao,
+            ItfTipoTela pTipoTEla, String pIdentificadorLayout, boolean pexpremerSeNaoCouber
+    ) {
+        try {
+            if (pItemModelo == null) {
+                throw new UnsupportedOperationException("Item modelo não enviado para montagem do layout");
+            }
+            if (campos == null || campos.isEmpty()) {
+                throw new UnsupportedOperationException("Nenhum campo foi enviado para montagem do layout");
+            }
+
             LayoutComponentesEmTelaComGrupoDeAcoes layout = new LayoutComponentesEmTelaComGrupoDeAcoes(pTipoBotao, pTipoTEla, pIdentificadorLayout, pexpremerSeNaoCouber, pAcoes);
             int pesoTotal = 0;
             for (ItfCampoExibicaoFormulario campo : campos) {
 
-                ItfCampoInstanciado pCampoInstanciado = pItem.getCampoInstanciadoByNomeOuAnotacao(campo.getCaminhoSemNomeClasse());
+                ItfCampoInstanciado pCampoInstanciado = pItemModelo.getCampoInstanciadoByNomeOuAnotacao(campo.getCaminhoSemNomeClasse());
                 if (pCampoInstanciado == null) {
                     throw new UnsupportedOperationException("Impossível obter as propriedades do campo" + campo);
                 }
                 ComoComponenteVisualSBEmLayout componenteEmLayout = null;
-                if (!pCampoInstanciado.equals(CAMPO_NAO_INSTANCIADO)) {
+                if (!(pCampoInstanciado instanceof CampoNaoImplementado)) {
                     if (!campo.isUmCampoListavel()) {
                         componenteEmLayout = new ComponenteVisualInputEmLayout(pCampoInstanciado, campo);
 
@@ -92,56 +137,59 @@ public class UtilCRCLayoutComponenteEmTelas {
                 }
 
             }
-            int quantidadeBotoes = pAcoes.size();
-            int minimoTamanhoBotoes = 1;
-            if (quantidadeBotoes >= 5) {
-                minimoTamanhoBotoes = 2;
-            } else {
-                minimoTamanhoBotoes = 1;
-            }
-
-            int resto = 12 - pesoTotal;
-            int pesoBotoes = 1;
-            switch (pTipoTEla.getColunas()) {
-                case OITO:
-                case NOVE:
-                case DEZ:
-                case ONZE:
-                case DOZE:
-                    pesoBotoes = (int) Math.round(quantidadeBotoes * 0.5);
-                    break;
-                default:
-                    pesoBotoes = (int) Math.round(quantidadeBotoes * 0.1);
-
-            }
-
-            // situação especial, por garantia quando o peso for um, se ouver espaço e forem 2 botões aumentar o peso
-            if (pesoBotoes == 1 && resto > 0) {
-                if (quantidadeBotoes > 1) {
-                    pesoBotoes = 2;
-                }
-            }
-
-            if (pesoBotoes > resto || resto == 0) {
-                if (resto < minimoTamanhoBotoes) {
-                    pesoBotoes = minimoTamanhoBotoes;
-                } else {
-                    pesoBotoes = resto;
-                }
-            }
-
-            if (pesoBotoes < minimoTamanhoBotoes) {
-                pesoBotoes = minimoTamanhoBotoes;
-            }
 
             ComponenteVisualEmLayout colunaBotoes = new ComponenteVisualEmLayout(FabCompVisualBotaoAcao.ICONE.getRegistro(), NOME_COLUNA_BOTOES, 0);
-            colunaBotoes.setPesoLargura(pesoBotoes);
+            colunaBotoes.setPesoLargura(calcularPesoBotoes(pAcoes.size(), pesoTotal, pTipoTEla));
             layout.adicionarComponente(colunaBotoes, NOME_COLUNA_BOTOES);
             return layout;
         } catch (Throwable t) {
             SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Erro criando layout de colunas", t);
             return null;
         }
+    }
+
+    public static int calcularPesoBotoes(int quantidadeBotoes, int pesoTotal, ItfTipoTela pTipoTEla) {
+        int minimoTamanhoBotoes = 1;
+        if (quantidadeBotoes >= 5) {
+            minimoTamanhoBotoes = 2;
+        } else {
+            minimoTamanhoBotoes = 1;
+        }
+
+        int resto = 12 - pesoTotal;
+        int pesoBotoes = 1;
+        switch (pTipoTEla.getColunas()) {
+            case OITO:
+            case NOVE:
+            case DEZ:
+            case ONZE:
+            case DOZE:
+                pesoBotoes = (int) Math.round(quantidadeBotoes * 0.5);
+                break;
+            default:
+                pesoBotoes = (int) Math.round(quantidadeBotoes * 0.1);
+
+        }
+
+        // situação especial, por garantia quando o peso for um, se ouver espaço e forem 2 botões aumentar o peso
+        if (pesoBotoes == 1 && resto > 0) {
+            if (quantidadeBotoes > 1) {
+                pesoBotoes = 2;
+            }
+        }
+
+        if (pesoBotoes > resto || resto == 0) {
+            if (resto < minimoTamanhoBotoes) {
+                pesoBotoes = minimoTamanhoBotoes;
+            } else {
+                pesoBotoes = resto;
+            }
+        }
+
+        if (pesoBotoes < minimoTamanhoBotoes) {
+            pesoBotoes = minimoTamanhoBotoes;
+        }
+        return pesoBotoes;
     }
 
     public static CampoNaoImplementado getCAMPO_NAO_INSTANCIADO() {

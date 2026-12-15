@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoEntidadeSimplesSomenteLeitura;
 import com.super_bits.modulosSB.SBCore.modulos.fabrica.ComoFabrica;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoEntidadeVinculadoAEnum;
+import com.super_bits.modulosSB.SBCore.modulos.objetos.registro.EntidadeItemFabricaGenerico;
 
 /**
  *
@@ -53,6 +55,9 @@ public class CampoInstanciadoEnumFabricaObjeto implements ItfCampoInstanciadoEnu
 
     protected ComoFabrica getFabricaByObjeto(ComoEntidadeSimplesSomenteLeitura pEntidade) {
         try {
+            if (pEntidade instanceof EntidadeItemFabricaGenerico) {
+                return ((EntidadeItemFabricaGenerico) pEntidade).getFabrica();
+            }
             return UtilCRCReflexaoFabrica.getEnumDoObjetoFabrica(classeEnumFab, beanSelecionado);
         } catch (Throwable t) {
             SBCore.RelatarErro(FabErro.SOLICITAR_REPARO, "Erro localizando Enum do objeto", t);
@@ -95,17 +100,26 @@ public class CampoInstanciadoEnumFabricaObjeto implements ItfCampoInstanciadoEnu
     @Override
     public List<ComoEntidadeSimplesSomenteLeitura> getListaOpcoesObjeto() {
         try {
+            if (getCampoInstanciado().getCaminhoListagem() != null) {
+                try {
+                    listaOpcoesObjeto = (List) getCampoInstanciado().getObjetoRaizDoAtributo().getCPinst(getCampoInstanciado().getCaminhoListagem()).getValor();
+                } catch (Throwable t) {
+                    CarameloCode.RelatarErro(FabErro.SOLICITAR_REPARO, "Falha obtendo lista disponivel via " + getCampoInstanciado().getCaminhoListagem() + " em " + getCampoInstanciado().getObjetoRaizDoAtributo().getNomeDoObjeto(), t);
+                }
+            }
+
             if (listaOpcoesObjeto == null) {
 
                 if (classeEnumFab.getSimpleName().equals(FabTipoAtributoObjeto.class.getSimpleName())) {
                     listaOpcoesObjeto = new ArrayList();
                     for (FabTipoAtributoObjeto tipoAtr : FabTipoAtributoObjeto.class.getEnumConstants()) {
 
-                        listaOpcoesObjeto.add(new TipoAtributoObjetoSB(tipoAtr));
+                        listaOpcoesObjeto.add(new EntidadeItemFabricaGenerico(tipoAtr));
                     }
                 } else {
                     listaOpcoesObjeto = UtilCRCReflexaoFabrica.getListaTodosRegistrosDaFabrica(classeEnumFab);
                 }
+
             }
         } catch (Throwable t) {
             CarameloCode.RelatarErro(FabErro.SOLICITAR_REPARO, "FAlha listando opções do objeto", t);
@@ -143,6 +157,27 @@ public class CampoInstanciadoEnumFabricaObjeto implements ItfCampoInstanciadoEnu
     @Override
     public ComoEntidadeSimplesSomenteLeitura getBeanSelecionado() {
         try {
+
+            if (beanSelecionado != null) {
+                return beanSelecionado;
+            } else {
+                Object valorEnum = getCampoInstanciado().getValor();
+                if (valorEnum instanceof ComoFabrica) {
+                    List<ComoEntidadeSimplesSomenteLeitura> lista = getListaOpcoesObjeto();
+                    for (ComoEntidadeSimplesSomenteLeitura item : lista) {
+                        if (item instanceof ComoEntidadeVinculadoAEnum) {
+                            if (((ComoEntidadeVinculadoAEnum) item).getEnumVinculado() == valorEnum) {
+                                beanSelecionado = item;
+                                return item;
+                            }
+                        }
+                        if (item instanceof TipoAtributoObjetoSB) {
+                            return new TipoAtributoObjetoSB((FabTipoAtributoObjeto) enumSelecionado);
+                        }
+                    }
+                }
+
+            }
             if (enumSelecionado != null) {
 
                 if (enumSelecionado.getClass().getSimpleName().equals(FabTipoAtributoObjeto.class.getSimpleName())) {

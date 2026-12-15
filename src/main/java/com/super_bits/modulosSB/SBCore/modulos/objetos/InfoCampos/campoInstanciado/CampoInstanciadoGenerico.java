@@ -1290,7 +1290,8 @@ public abstract class CampoInstanciadoGenerico extends CampoInstanciadoBase impl
             if (isCampoNaoInstanciado()) {
                 return;
             }
-            TipoAtributoMetodosBase tipoAtributo = new TipoAtributoMetodosBase(getPropriedadesRefexao().getAtributoGerado().getFabricaTipoAtributo());
+
+            TipoAtributoMetodosBase tipoAtributo = new TipoAtributoMetodosBase(getFabricaTipoAtributo());
             Object valorGerado = tipoAtributo.getValorAleatorioEmConformidade(this);
             boolean valorNaoPrenchido = false;
             try {

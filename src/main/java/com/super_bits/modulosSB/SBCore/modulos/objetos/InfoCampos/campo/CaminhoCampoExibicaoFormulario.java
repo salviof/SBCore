@@ -18,11 +18,11 @@ import java.util.List;
  */
 public class CaminhoCampoExibicaoFormulario implements ItfCampoExibicaoFormulario {
 
-    private final CaminhoCampoReflexao caminhoCampo;
+    private final ItfCaminhoCampo caminhoCampo;
     private final boolean umCampoFilhoDeLista;
     private final String identificadorGrupoCampo;
 
-    public CaminhoCampoExibicaoFormulario(CaminhoCampoReflexao pCaminhoCampo, String pIdentificacaoGrupo) {
+    public CaminhoCampoExibicaoFormulario(ItfCaminhoCampo pCaminhoCampo, String pIdentificacaoGrupo) {
         caminhoCampo = pCaminhoCampo;
         String caminhoSemUltimocampo = UtilCRCReflexaoCaminhoCampo.getStrCaminhoCampoSemUltimoCampo(pCaminhoCampo.getCaminhoComleto());
         identificadorGrupoCampo = pIdentificacaoGrupo;
@@ -223,8 +223,13 @@ public class CaminhoCampoExibicaoFormulario implements ItfCampoExibicaoFormulari
     }
 
     @Override
-    public CaminhoCampoReflexao getCaminhoCampo() {
+    public ItfCaminhoCampo getCaminhoCampo() {
         return caminhoCampo;
+    }
+
+    @Override
+    public ItfCaminhoCampo getComoCaminhoCampoReflexao() {
+        return caminhoCampo.getComoCaminhoCampoReflexao();
     }
 
     @Override

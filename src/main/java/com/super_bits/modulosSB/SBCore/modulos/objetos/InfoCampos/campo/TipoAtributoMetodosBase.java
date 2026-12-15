@@ -669,8 +669,8 @@ public final class TipoAtributoMetodosBase {
 
             case NOME:
                 if (pAtributo != null) {
-                    EstruturaDeEntidade estrutura = MapaObjetosProjetoAtual.getEstruturaObjeto(pAtributo.getNomeClasseOrigemAtributo());
-                    return estrutura.getTags().get(0) + UtilCRCRandomico.getValorStringRandomico(UtilCRCRandomico.TIPO_VALOR_RANDON.NUMERO, 4);
+
+                    return pAtributo.getNomeDoObjeto() + UtilCRCRandomico.getValorStringRandomico(UtilCRCRandomico.TIPO_VALOR_RANDON.NUMERO, 4);
                 } else {
                     return UtilCRCRandomico.getValorStringRandomico(UtilCRCRandomico.TIPO_VALOR_RANDON.NUMERO, 15);
                 }
