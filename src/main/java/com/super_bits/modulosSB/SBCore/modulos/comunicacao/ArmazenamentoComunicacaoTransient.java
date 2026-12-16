@@ -5,6 +5,7 @@
 package com.super_bits.modulosSB.SBCore.modulos.comunicacao;
 
 import com.super_bits.modulosSB.SBCore.ConfigGeral.SBCore;
+import com.super_bits.modulosSB.SBCore.UtilGeral.UtilCRCListasObjeto;
 import com.super_bits.modulosSB.SBCore.modulos.erpCore.ErpCarameloCore;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoEntidadeSimples;
 import java.util.ArrayList;
@@ -15,6 +16,7 @@ import java.util.Map;
 import org.coletivojava.fw.api.tratamentoErros.FabErro;
 import com.super_bits.modulosSB.SBCore.modulos.objetos.entidade.basico.ComoUsuario;
 import com.super_bits.modulosSB.SBCore.modulos.servicosCore.ComoArmazenamentoComunicacao;
+import java.util.Collections;
 
 /**
  *
@@ -60,6 +62,7 @@ public class ArmazenamentoComunicacaoTransient implements ComoArmazenamentoComun
         comunicacoesAtivas.values().stream().filter(dlg
                 -> (((pUsuario.getEmail() != null && pUsuario.getEmail().equals(dlg.getDestinatario().getUsuario().getEmail())) && (pCanal == null || dlg.getCanais().contains(pCanal))))
         ).forEach(dialogos::add);
+        Collections.reverse(dialogos);
         return dialogos;
     }
 
