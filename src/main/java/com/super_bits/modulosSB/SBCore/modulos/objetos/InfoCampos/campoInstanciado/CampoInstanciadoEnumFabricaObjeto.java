@@ -100,7 +100,7 @@ public class CampoInstanciadoEnumFabricaObjeto implements ItfCampoInstanciadoEnu
     @Override
     public List<ComoEntidadeSimplesSomenteLeitura> getListaOpcoesObjeto() {
         try {
-            if (getCampoInstanciado().getCaminhoListagem() != null) {
+            if (getCampoInstanciado().getCaminhoListagem() != null && !getCampoInstanciado().getCaminhoListagem().isEmpty()) {
                 try {
                     listaOpcoesObjeto = (List) getCampoInstanciado().getObjetoRaizDoAtributo().getCPinst(getCampoInstanciado().getCaminhoListagem()).getValor();
                 } catch (Throwable t) {
